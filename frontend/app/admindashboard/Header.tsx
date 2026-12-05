@@ -5,6 +5,7 @@ import {
   User, Settings, LogOut, Menu
 } from 'lucide-react'
 import Link from 'next/link'
+import { logout } from '@/lib/auth'
 
 const notifications = [
   { id: 1, type: 'alert',   title: 'Low stock alert',     desc: 'Apple Watch S9 has only 3 units left',      time: '2m ago',  read: false },
@@ -219,7 +220,10 @@ export default function AdminHeader({ onMenuClick }: Props) {
                 <Settings size={14} /> Settings
               </Link>
               <div className="dropdown-divider" />
-              <Link href="/" className="dropdown-item danger">
+              <Link href="/" className="dropdown-item danger" onClick={event => {
+                event.preventDefault()
+                void logout().catch(() => window.alert('Unable to sign out. Please try again.'))
+              }}>
                 <LogOut size={14} /> Logout
               </Link>
             </div>

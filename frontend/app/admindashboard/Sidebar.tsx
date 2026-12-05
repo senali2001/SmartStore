@@ -7,6 +7,7 @@ import {
   ShoppingCart, FileText, UserCircle, BarChart3,
   Settings, LogOut, Store, ChevronLeft, ChevronRight
 } from 'lucide-react'
+import { logout } from '@/lib/auth'
 
 const NAV_ITEMS = [
   { icon: LayoutDashboard, label: 'Dashboard',       href: '/admindashboard',            badge: null },
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { icon: FileText,        label: 'Invoices',        href: '/admindashboard/invoices',   badge: null },
   { icon: UserCircle,      label: 'Customers',       href: '/admindashboard/customers',  badge: null },
   { icon: BarChart3,       label: 'Reports',         href: '/admindashboard/reports',    badge: null },
+  { icon: Package,         label: 'Inventory Reports',href: '/admindashboard/reports/inventory', badge: null },
   { icon: Settings,        label: 'Settings',        href: '/admindashboard/settings',   badge: null },
 ]
 
@@ -190,7 +192,10 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onNavigate }:
               <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setLogoutOpen(false)}>
                 Cancel
               </button>
-              <Link href="/" className="btn btn-danger" style={{ flex: 1, justifyContent: 'center' }}>
+              <Link href="/" className="btn btn-danger" style={{ flex: 1, justifyContent: 'center' }} onClick={event => {
+                event.preventDefault()
+                void logout().catch(() => window.alert('Unable to sign out. Please try again.'))
+              }}>
                 <LogOut size={14} /> Logout
               </Link>
             </div>

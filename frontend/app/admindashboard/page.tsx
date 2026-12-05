@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import {
-  PlusCircle, FileText, Truck, Tag, TrendingUp, TrendingDown,
+  PlusCircle, FileText, Truck, Tag, TrendingUp,
   DollarSign, ShoppingBag, Users, Percent, Gift, AlertTriangle,
   Package, Clock, ArrowRight, RefreshCw
 } from 'lucide-react'
@@ -42,9 +42,9 @@ function getGreeting() {
 
 interface StatCardProps {
   label: string; value: number; prefix?: string; suffix?: string
-  change: number; icon: React.ReactNode; accent: string; delay?: number
+  icon: React.ReactNode; accent: string; delay?: number
 }
-function StatCard({ label, value, prefix = '', suffix = '', change, icon, accent, delay = 0 }: StatCardProps) {
+function StatCard({ label, value, prefix = '', suffix = '', icon, accent, delay = 0 }: StatCardProps) {
   return (
     <div className="stat-card admin-card" style={{ animationDelay: `${delay}ms` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -63,16 +63,6 @@ function StatCard({ label, value, prefix = '', suffix = '', change, icon, accent
         <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-0.04em', color: 'var(--text-primary)', lineHeight: 1 }}>
           {prefix}{value.toLocaleString()}{suffix}
         </div>
-        <div style={{ marginTop: 7, display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
-          {change >= 0
-            ? <TrendingUp size={13} color="var(--color-green)" />
-            : <TrendingDown size={13} color="var(--color-red)" />
-          }
-          <span style={{ fontWeight: 700, color: change >= 0 ? 'var(--color-green)' : 'var(--color-red)' }}>
-            {Math.abs(change)}%
-          </span>
-          <span style={{ color: 'var(--text-muted)' }}>vs yesterday</span>
-        </div>
       </div>
     </div>
   )
@@ -85,16 +75,16 @@ export default function DashboardPage() {
   const [liveTime, setLiveTime] = useState('')
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   const fetchStats = async () => {
     try {
       const res = await fetch(`${API_BASE}/dashboard/stats`)
-      if (res.ok) {
-        const stats = await res.json()
-        setData(stats)
-      }
-    } catch (e) {
-      console.error("Error loading live dashboard stats:", e)
+      if (!res.ok) throw new Error(`Dashboard request failed (${res.status})`)
+      setData(await res.json())
+      setLoadError('')
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Unable to load dashboard data')
     } finally {
       setLoading(false)
     }
@@ -122,12 +112,10 @@ export default function DashboardPage() {
     )
   }
 
-  const stats = data || {
-    todayRevenue: 0, todayInvestment: 0, todayProfit: 0, todayDiscount: 0, profitPct: 0, todayCustomers: 0,
-    monthRevenue: 0, yearRevenue: 0, totalCustomers: 0, silverMembers: 0, goldMembers: 0, newCustomers: 0, returningCustomers: 0,
-    topProducts: [], categoryBreakdown: [], monthlyChart: [],
-    criticalStock: [], lowStock: [], expired: [], expiringSoon: [], expiringMonth: []
+  if (!data) {
+    return <div className="admin-page"><div role="alert" className="admin-card" style={{ padding: 20, color: 'var(--color-red)' }}>{loadError || 'Dashboard data is unavailable.'}</div></div>
   }
+  const stats = data
 
   return (
     <div className="admin-page">
@@ -181,13 +169,21 @@ export default function DashboardPage() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 20 }}>
-            <StatCard label="Today's Revenue"    value={stats.todayRevenue}    prefix="Rs." change={12} icon={<DollarSign size={17} />}  accent="#059669" />
-            <StatCard label="Today's Investment" value={stats.todayInvestment} prefix="Rs." change={8}  icon={<ShoppingBag size={17} />} accent="#2563eb" />
-            <StatCard label="Today's Profit"     value={stats.todayProfit}     prefix="Rs." change={15} icon={<TrendingUp size={17} />}  accent="#7c3aed" />
-            <StatCard label="Customers Served"   value={stats.todayCustomers}               change={4}  icon={<Users size={17} />}       accent="#d97706" />
-            <StatCard label="Profit Percentage"  value={stats.profitPct}       suffix="%"   change={7}  icon={<Percent size={17} />}     accent="#db2777" />
-            <StatCard label="Discounts Given"    value={stats.todayDiscount}   prefix="Rs." change={-2} icon={<Gift size={17} />}        accent="#0d9488" />
+            <StatCard label="Today's Revenue"    value={stats.todayRevenue}    prefix="Rs." icon={<DollarSign size={17} />}  accent="#059669" />
+            <StatCard label="Today's Investment" value={stats.todayInvestment} prefix="Rs." icon={<ShoppingBag size={17} />} accent="#2563eb" />
+            <StatCard label="Today's Profit"     value={stats.todayProfit}     prefix="Rs." icon={<TrendingUp size={17} />}  accent="#7c3aed" />
+            <StatCard label="Customers Served"   value={stats.todayCustomers}          icon={<Users size={17} />}       accent="#d97706" />
+            <StatCard label="Profit Percentage"  value={stats.profitPct}       suffix="%" icon={<Percent size={17} />}     accent="#db2777" />
+            <StatCard label="Discounts Given"    value={stats.todayDiscount}   prefix="Rs." icon={<Gift size={17} />}        accent="#0d9488" />
           </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
+            <StatCard label="Products" value={stats.totalProducts} icon={<Package size={17} />} accent="#059669" />
+            <StatCard label="Customers" value={stats.totalCustomers} icon={<Users size={17} />} accent="#2563eb" />
+            <StatCard label="Suppliers" value={stats.totalSuppliers} icon={<Truck size={17} />} accent="#7c3aed" />
+            <StatCard label="Inventory Value" value={stats.inventoryValue} prefix="Rs." icon={<ShoppingBag size={17} />} accent="#d97706" />
+          </div>
+          {loadError && <div role="status" style={{ marginBottom: 12, color: 'var(--color-orange-text)', fontSize: 12 }}>{loadError}; showing the last loaded data.</div>}
 
           <div className="admin-card" style={{ padding: 20, marginBottom: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
@@ -330,7 +326,7 @@ export default function DashboardPage() {
             }}>
               <AlertTriangle size={14} color="var(--color-red)" />
               <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--color-red-text)' }}>Critical Stock</span>
-              <span className="badge badge-red" style={{ marginLeft: 'auto' }}>{stats.criticalStock.length}</span>
+              <span className="badge badge-red" style={{ marginLeft: 'auto' }}>{stats.outOfStockProductCount}</span>
             </div>
             {stats.criticalStock.slice(0, 4).map((item: any, i: number) => (
               <div key={i} className="alert-item" style={{ background: 'rgba(220,38,38,0.03)' }}>
@@ -401,6 +397,32 @@ export default function DashboardPage() {
                   <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{item.expiry}</span>
                   <span className="badge badge-orange" style={{ marginLeft: 'auto' }}>{item.daysLeft}d left</span>
                 </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="admin-card" style={{ overflow: 'hidden' }}>
+            <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--border)', fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>Recent Transactions</div>
+            {stats.recentTransactions.length === 0 ? <div className="alert-item">No transactions recorded yet.</div> : stats.recentTransactions.map((transaction: any) => (
+              <div key={transaction.id} className="alert-item" style={{ display: 'block' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <strong>{transaction.billNumber}</strong>
+                  <span style={{ color: 'var(--color-green)', fontWeight: 700 }}>Rs.{Number(transaction.totalAmount).toLocaleString()}</span>
+                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3 }}>{transaction.cashierName || 'Cashier'} · {new Date(transaction.createdAt).toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="admin-card" style={{ overflow: 'hidden' }}>
+            <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--border)', fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>Recent Stock Activity</div>
+            {stats.recentActivities.length === 0 ? <div className="alert-item">No stock movements recorded yet.</div> : stats.recentActivities.map((activity: any) => (
+              <div key={activity.id} className="alert-item" style={{ display: 'block' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <strong>{activity.type} · Product #{activity.productId}</strong>
+                  <span>{activity.quantityChange > 0 ? '+' : ''}{activity.quantityChange}</span>
+                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3 }}>{activity.performedBy} · {activity.reason}</div>
               </div>
             ))}
           </div>

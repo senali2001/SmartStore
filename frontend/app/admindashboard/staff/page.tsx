@@ -1,11 +1,11 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { API_BASE } from '@/lib/api'
 import {
   Users, UserPlus, Search, Filter, Download, Eye, Pencil,
   Trash2, KeyRound, X, Check, ChevronDown, ChevronLeft,
   ChevronRight, Mail, Phone, CreditCard, Calendar,
-  DollarSign, Shield, RefreshCw, AlertTriangle, BadgeCheck,
+  DollarSign, Shield, RefreshCw, AlertTriangle, BadgeCheck, Package,
   UserCheck, UserX, Clock, Building2, MoreHorizontal
 } from 'lucide-react'
 
@@ -24,22 +24,12 @@ interface StaffMember {
   createdAt?: string
 }
 
-const SAMPLE_STAFF: StaffMember[] = [
-  { id: 1, username: 'admin',   fullName: 'Kamal Perera',    email: 'kamal@smartstore.lk',   phone: '0771234567', nic: '901234567V',  role: 'ADMIN',   salary: 85000, joinDate: '2021-03-15', status: 'ACTIVE'   },
-  { id: 2, username: 'mgr01',   fullName: 'Nimal Silva',     email: 'nimal@smartstore.lk',   phone: '0772345678', nic: '851234567V',  role: 'MANAGER', salary: 65000, joinDate: '2021-07-01', status: 'ACTIVE'   },
-  { id: 3, username: 'cash01',  fullName: 'Priya Kumari',    email: 'priya@smartstore.lk',   phone: '0773456789', nic: '970234567V',  role: 'CASHIER', salary: 38000, joinDate: '2022-01-10', status: 'ACTIVE'   },
-  { id: 4, username: 'cash02',  fullName: 'Amara Fernando',  email: 'amara@smartstore.lk',   phone: '0774567890', nic: '980134567V',  role: 'CASHIER', salary: 38000, joinDate: '2022-06-15', status: 'ACTIVE'   },
-  { id: 5, username: 'cash03',  fullName: 'Ruwan Bandara',   email: 'ruwan@smartstore.lk',   phone: '0775678901', nic: '990234567V',  role: 'CASHIER', salary: 38000, joinDate: '2023-02-20', status: 'INACTIVE' },
-  { id: 6, username: 'mgr02',   fullName: 'Dilshan Jayawardena', email: 'dilshan@smartstore.lk', phone: '0776789012', nic: '870334567V', role: 'MANAGER', salary: 62000, joinDate: '2023-05-01', status: 'ACTIVE'   },
-  { id: 7, username: 'cash04',  fullName: 'Sachini Rathnayake', email: 'sachini@smartstore.lk', phone: '0777890123', nic: '010234567V', role: 'CASHIER', salary: 40000, joinDate: '2024-01-08', status: 'ACTIVE'   },
-  { id: 8, username: 'cash05',  fullName: 'Tharaka Wijesinghe', email: 'tharaka@smartstore.lk', phone: '0778901234', nic: '000134567V', role: 'CASHIER', salary: 40000, joinDate: '2024-03-12', status: 'ACTIVE'   },
-]
-
-const ROLES = ['ALL', 'ADMIN', 'MANAGER', 'CASHIER']
+const ROLES = ['ALL', 'ADMIN', 'MANAGER', 'STOCK_MANAGER', 'CASHIER']
 const STATUSES = ['ALL', 'ACTIVE', 'INACTIVE']
 const ROLE_COLORS: Record<string, string> = {
   ADMIN:   'badge-purple',
   MANAGER: 'badge-blue',
+  STOCK_MANAGER: 'badge-orange',
   CASHIER: 'badge-teal',
 }
 
@@ -59,11 +49,23 @@ const emptyForm = (): StaffMember => ({
   role: 'CASHIER', password: '', salary: 0, joinDate: '', status: 'ACTIVE',
 })
 
+async function getResponseError(response: Response) {
+  const body = await response.text()
+  if (!body) return `Request failed (${response.status})`
+  try {
+    const parsed: { message?: string } = JSON.parse(body)
+    return parsed.message || body
+  } catch {
+    return body
+  }
+}
+
 const PAGE_SIZE = 6
 
 export default function StaffPage() {
-  const [staff, setStaff]               = useState<StaffMember[]>(SAMPLE_STAFF)
-  const [loading, setLoading]           = useState(false)
+  const [staff, setStaff]               = useState<StaffMember[]>([])
+  const [loading, setLoading]           = useState(true)
+  const [loadError, setLoadError]       = useState('')
   const [search, setSearch]             = useState('')
   const [roleFilter, setRoleFilter]     = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
@@ -75,21 +77,33 @@ export default function StaffPage() {
   const [toast, setToast]               = useState<{ msg: string; type: 'success' | 'error' } | null>(null)
   const [resetPwd, setResetPwd]         = useState('')
 
-  const fetchStaff = async () => {
+  const fetchStaff = useCallback(async () => {
     setLoading(true)
+    setLoadError('')
     try {
       const res = await fetch(`${API_BASE}/users`)
-      if (res.ok) {
-        const data = await res.json()
-        if (data.length > 0) setStaff(data)
-      }
-    } catch {
+      if (!res.ok) throw new Error(await getResponseError(res))
+      const data: StaffMember[] = await res.json()
+      setStaff(data.map(user => ({
+        ...user,
+        username: user.username || '',
+        fullName: user.fullName || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        nic: user.nic || '',
+        role: user.role || '',
+        status: user.status || 'INACTIVE',
+        salary: Number(user.salary || 0),
+        joinDate: user.joinDate || '',
+      })))
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Unable to load users')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  useEffect(() => { fetchStaff() }, [])
+  useEffect(() => { void fetchStaff() }, [fetchStaff])
 
   const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
     setToast({ msg, type })
@@ -98,7 +112,7 @@ export default function StaffPage() {
 
   const filtered = staff.filter(s => {
     const q = search.toLowerCase()
-    const matchQ = !q || s.fullName.toLowerCase().includes(q) || s.username.toLowerCase().includes(q) || s.email.toLowerCase().includes(q) || s.nic.toLowerCase().includes(q)
+    const matchQ = !q || [s.fullName, s.username, s.email, s.nic].some(value => (value || '').toLowerCase().includes(q))
     const matchR = roleFilter === 'ALL' || s.role === roleFilter
     const matchS = statusFilter === 'ALL' || s.status === statusFilter
     return matchQ && matchR && matchS
@@ -110,6 +124,7 @@ export default function StaffPage() {
   const active   = staff.filter(s => s.status === 'ACTIVE').length
   const cashiers = staff.filter(s => s.role === 'CASHIER').length
   const managers = staff.filter(s => s.role === 'MANAGER').length
+  const stockManagers = staff.filter(s => s.role === 'STOCK_MANAGER').length
   const admins   = staff.filter(s => s.role === 'ADMIN').length
 
   const openAdd  = () => { setForm(emptyForm()); setModalMode('add') }
@@ -120,41 +135,42 @@ export default function StaffPage() {
   const closeModal = () => { setModalMode(null); setSelected(null) }
 
   const handleSave = async () => {
-    if (!form.fullName || !form.username || !form.email) {
-      showToast('Please fill all required fields', 'error'); return
+    if (!form.fullName.trim() || !form.username.trim() || !form.email.trim()) {
+      showToast('Name, username, and email are required', 'error')
+      return
+    }
+    if (modalMode === 'add' && (!form.password || form.password.length < 8)) {
+      showToast('Password must be at least 8 characters', 'error')
+      return
+    }
+    if (Number(form.salary) < 0 || !Number.isFinite(Number(form.salary))) {
+      showToast('Salary must be a non-negative number', 'error')
+      return
     }
     setSaving(true)
     try {
+      let response: Response
       if (modalMode === 'add') {
-        const res = await fetch(`${API_BASE}/users`, {
+        response = await fetch(`${API_BASE}/users`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...form, salary: Number(form.salary) })
         })
-        if (res.ok) {
-          const newUser = await res.json()
-          setStaff(prev => [...prev, newUser])
-          showToast(`${form.fullName} added successfully!`)
-        } else {
-          setStaff(prev => [...prev, { ...form, id: Date.now(), salary: Number(form.salary) }])
-          showToast(`${form.fullName} added (offline mode)`)
-        }
       } else if (modalMode === 'edit' && selected?.id) {
-        const res = await fetch(`${API_BASE}/users/${selected.id}`, {
+        response = await fetch(`${API_BASE}/users/${selected.id}`, {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...form, salary: Number(form.salary) })
         })
-        setStaff(prev => prev.map(s => s.id === selected.id ? { ...s, ...form, salary: Number(form.salary) } : s))
-        showToast(`${form.fullName} updated successfully!`)
+      } else {
+        throw new Error('Unable to determine the user operation')
       }
-    } catch {
-      setStaff(prev => {
-        if (modalMode === 'add') return [...prev, { ...form, id: Date.now(), salary: Number(form.salary) }]
-        return prev.map(s => s.id === selected?.id ? { ...s, ...form } : s)
-      })
-      showToast(modalMode === 'add' ? 'Staff added (offline)' : 'Staff updated (offline)')
+      if (!response.ok) throw new Error(await getResponseError(response))
+      showToast(modalMode === 'add' ? `${form.fullName} added successfully` : `${form.fullName} updated successfully`)
+      await fetchStaff()
+      closeModal()
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to save user', 'error')
     } finally {
       setSaving(false)
-      closeModal()
     }
   }
 
@@ -162,26 +178,34 @@ export default function StaffPage() {
     if (!selected?.id) return
     setSaving(true)
     try {
-      await fetch(`${API_BASE}/users/${selected.id}`, { method: 'DELETE' })
-    } catch { /* ignore */ }
-    setStaff(prev => prev.filter(s => s.id !== selected.id))
-    showToast(`${selected.fullName} removed`)
-    setSaving(false)
-    closeModal()
+      const response = await fetch(`${API_BASE}/users/${selected.id}`, { method: 'DELETE' })
+      if (!response.ok) throw new Error(await getResponseError(response))
+      showToast(`${selected.fullName} deactivated`)
+      await fetchStaff()
+      closeModal()
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to deactivate user', 'error')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleResetPwd = async () => {
-    if (!resetPwd || resetPwd.length < 4) { showToast('Password must be at least 4 characters', 'error'); return }
+    if (!resetPwd || resetPwd.length < 8) { showToast('Password must be at least 8 characters', 'error'); return }
     setSaving(true)
     try {
-      await fetch(`${API_BASE}/users/${selected?.id}/reset-password`, {
+      const response = await fetch(`${API_BASE}/users/${selected?.id}/reset-password`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: resetPwd })
       })
-    } catch { /* ignore */ }
-    showToast(`Password reset for ${selected?.fullName}`)
-    setSaving(false)
-    closeModal()
+      if (!response.ok) throw new Error(await getResponseError(response))
+      showToast(`Password reset for ${selected?.fullName}`)
+      closeModal()
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to reset password', 'error')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const setF = (k: keyof StaffMember, v: string) => setForm(prev => ({ ...prev, [k]: v }))
@@ -225,12 +249,13 @@ export default function StaffPage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 12, marginBottom: 20 }}>
         {[
           { label: 'Total Staff',   value: total,    icon: <Users size={16} />,     color: '#059669' },
           { label: 'Active',        value: active,   icon: <UserCheck size={16} />, color: '#2563eb' },
           { label: 'Cashiers',      value: cashiers, icon: <BadgeCheck size={16} />,color: '#0d9488' },
           { label: 'Managers',      value: managers, icon: <Building2 size={16} />, color: '#7c3aed' },
+          { label: 'Stock Managers',value: stockManagers, icon: <Package size={16} />, color: '#d97706' },
           { label: 'Administrators',value: admins,   icon: <Shield size={16} />,    color: '#d97706' },
         ].map(s => (
           <div key={s.label} className="admin-card stat-card" style={{ padding: '16px 18px', gap: 10 }}>
@@ -267,6 +292,7 @@ export default function StaffPage() {
         </span>
       </div>
 
+      {loadError && <div role="alert" className="admin-card" style={{ padding: 14, marginBottom: 12, color: 'var(--color-red)' }}>{loadError}</div>}
       <div className="admin-card" style={{ overflow: 'hidden' }}>
         {loading ? (
           <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -333,8 +359,8 @@ export default function StaffPage() {
                         <button className="btn btn-ghost btn-xs" onClick={() => openReset(s)} data-tip="Reset Password" style={{ color: 'var(--color-orange)' }}>
                           <KeyRound size={13} />
                         </button>
-                        <button className="btn btn-ghost btn-xs" onClick={() => openDel(s)} data-tip="Delete" style={{ color: 'var(--color-red)' }}>
-                          <Trash2 size={13} />
+                        <button className="btn btn-ghost btn-xs" onClick={() => openDel(s)} data-tip="Deactivate" style={{ color: 'var(--color-red)' }}>
+                          <UserX size={13} />
                         </button>
                       </div>
                     </td>
@@ -413,6 +439,7 @@ export default function StaffPage() {
                   <select className="admin-select" value={form.role} onChange={e => setF('role', e.target.value)}>
                     <option value="CASHIER">Cashier</option>
                     <option value="MANAGER">Manager</option>
+                    <option value="STOCK_MANAGER">Stock Manager</option>
                     <option value="ADMIN">Administrator</option>
                   </select>
                 </div>
@@ -433,7 +460,7 @@ export default function StaffPage() {
                 {modalMode === 'add' && (
                   <div className="input-group">
                     <label className="input-label">Password *</label>
-                    <input className="admin-input" type="password" placeholder="Min. 6 characters" value={form.password || ''} onChange={e => setF('password', e.target.value)} />
+                    <input className="admin-input" type="password" placeholder="Min. 8 characters" value={form.password || ''} onChange={e => setF('password', e.target.value)} />
                   </div>
                 )}
                 <div className="input-group">
@@ -523,19 +550,18 @@ export default function StaffPage() {
                 <AlertTriangle size={20} color="var(--color-red)" />
               </div>
               <div>
-                <div className="modal-title">Delete Staff Member</div>
-                <div className="modal-subtitle">This action cannot be undone</div>
+                <div className="modal-title">Deactivate Staff Member</div>
+                <div className="modal-subtitle">The account can be reactivated later</div>
               </div>
             </div>
             <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 20 }}>
-              Are you sure you want to delete <strong style={{ color: 'var(--text-primary)' }}>{selected.fullName}</strong>? 
-              Their account and access will be permanently removed.
+              Deactivate <strong style={{ color: 'var(--text-primary)' }}>{selected.fullName}</strong>? Their account will no longer be able to sign in, and the staff record will be retained.
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
               <button className="btn btn-secondary" style={{ flex: 1 }} onClick={closeModal}>Cancel</button>
               <button className="btn btn-danger" style={{ flex: 1 }} onClick={handleDelete} disabled={saving}>
-                {saving ? <RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <Trash2 size={13} />}
-                {saving ? 'Deleting…' : 'Delete'}
+                {saving ? <RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <UserX size={13} />}
+                {saving ? 'Deactivating…' : 'Deactivate'}
               </button>
             </div>
           </div>
@@ -559,7 +585,7 @@ export default function StaffPage() {
             </div>
             <div className="input-group" style={{ marginBottom: 20 }}>
               <label className="input-label">New Password</label>
-              <input className="admin-input" type="password" placeholder="Enter new password (min. 4 chars)" value={resetPwd} onChange={e => setResetPwd(e.target.value)} />
+              <input className="admin-input" type="password" placeholder="Enter new password (min. 8 chars)" value={resetPwd} onChange={e => setResetPwd(e.target.value)} />
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <button className="btn btn-secondary" style={{ flex: 1 }} onClick={closeModal}>Cancel</button>

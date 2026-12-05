@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from 'react'
 import './admin.css'
 import Sidebar from './Sidebar'
 import AdminHeader from './Header'
+import RoleGuard from '../components/auth/RoleGuard'
 
 function subscribeToSidebar(onChange: () => void) {
   window.addEventListener('storage', onChange)
@@ -34,6 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const sidebarW = collapsed ? 72 : 260
 
   return (
+    <RoleGuard allowedRoles={['admin']}>
     <div className="admin-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>
       {mobileOpen && (
         <button
@@ -68,5 +70,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </main>
       </div>
     </div>
+    </RoleGuard>
   )
 }
