@@ -39,7 +39,7 @@ This system provides a centralized platform for managing day to day retail busin
 - **Frontend:** Next.js
 - **Backend:** Spring Boot (REST API + Business Logic)
 - **Database:** PostgreSQL
-- **Authentication:** JWT based Role Authentication
+- **Authentication:** Spring Security with JDBC-backed sessions, CSRF protection, and role-based API authorization
 - **Architecture Style:** Client–Server Architecture
 
 ---
@@ -63,7 +63,7 @@ This system provides a centralized platform for managing day to day retail busin
 - PostgreSQL
 
 ### Tools & Services
-- JWT Authentication
+- BCrypt password hashing and JDBC-backed sessions
 - REST APIs
 - Payment Gateway Integration (paypal)
 
@@ -74,6 +74,7 @@ The backend requires Java 21 and a Supabase PostgreSQL database. In the Supabase
 ```powershell
 $env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://<POOLER-HOST>:5432/postgres?sslmode=require'
 $env:SPRING_DATASOURCE_USERNAME = '<POOLER-USERNAME>'
+$env:SESSION_COOKIE_SECURE = 'false'
 $securePassword = Read-Host "Supabase database password" -AsSecureString
 $env:SPRING_DATASOURCE_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
 
@@ -83,6 +84,8 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 
 At the password prompt, type the database password and press Enter. Do not put the password inside the `Read-Host` prompt text or paste it into source code, logs, or chat. The URL and username are required so the app cannot silently connect with stale credentials. The API should be available at `http://localhost:8080`.
+
+For local HTTP development, set `SESSION_COOKIE_SECURE=false` as shown. Keep the secure-cookie default enabled in HTTPS deployments. Spring Session creates its session tables on startup; existing plaintext passwords are upgraded to BCrypt hashes without changing the users' passwords.
 
 For Render, configure `SPRING_DATASOURCE_URL` as a JDBC URL (`jdbc:postgresql://<HOST>:5432/<DATABASE>?sslmode=require`), `SPRING_DATASOURCE_USERNAME` as the database username, and `SPRING_DATASOURCE_PASSWORD` as the database password. Render's `DATABASE_URL` value is not a JDBC URL; do not use it directly for `SPRING_DATASOURCE_URL`.
 
@@ -109,4 +112,4 @@ The backend Render URL is an API service, not a frontend webpage. Opening its ro
 
 The frontend sends API requests through a same-origin Next.js proxy, which avoids browser CORS failures. The proxy uses `NEXT_PUBLIC_API_BASE_URL`; when it is unset, it targets `https://smartstore-vqsc.onrender.com`. For local development against a locally running backend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080` in `frontend/.env.local`. Copy `frontend/.env.example` to use the deployed API.
 
-Default login accounts (created on first start if missing): `admin` / `admin123`, `cashier` / `cashier123`, `manager` / `manager123`.
+Default local login accounts (created on first start if missing): `admin` / `admin123`, `cashier` / `cashier123`, `manager` / `manager123`, and `stockmng` / `stockmng123`. Replace these demo credentials before production use.
