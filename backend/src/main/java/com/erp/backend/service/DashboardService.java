@@ -2,9 +2,12 @@ package com.erp.backend.service;
 
 import com.erp.backend.model.Customer;
 import com.erp.backend.model.Product;
+import com.erp.backend.model.Bill;
+import com.erp.backend.model.StockMovement;
 import com.erp.backend.repository.BillRepository;
 import com.erp.backend.repository.CustomerRepository;
 import com.erp.backend.repository.ProductRepository;
+import com.erp.backend.repository.StockMovementRepository;
 import com.erp.backend.repository.SupplierRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +21,7 @@ public class DashboardService {
     private final ProductRepository     productRepository;
     private final CustomerRepository    customerRepository;
     private final SupplierRepository    supplierRepository;
+    private final StockMovementRepository stockMovementRepository;
 
     private static final String[] MONTHS = {
         "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"
@@ -26,11 +30,13 @@ public class DashboardService {
     public DashboardService(BillRepository billRepository,
                             ProductRepository productRepository,
                             CustomerRepository customerRepository,
-                            SupplierRepository supplierRepository) {
+                            SupplierRepository supplierRepository,
+                            StockMovementRepository stockMovementRepository) {
         this.billRepository     = billRepository;
         this.productRepository  = productRepository;
         this.customerRepository = customerRepository;
         this.supplierRepository = supplierRepository;
+        this.stockMovementRepository = stockMovementRepository;
     }
 
     public Map<String, Object> getStats() {
@@ -69,6 +75,10 @@ public class DashboardService {
         stats.put("goldMembers",      customerRepository.countGoldMembers());
         stats.put("newCustomers",     customerRepository.countNewToday());
         stats.put("returningCustomers", customerRepository.countReturning());
+        stats.put("totalProducts", productRepository.count());
+        stats.put("inventoryValue", safe(productRepository.calculateInventoryValue()));
+        stats.put("lowStockProductCount", productRepository.countLowStockProducts());
+        stats.put("outOfStockProductCount", productRepository.countOutOfStockProducts());
 
         List<Object[]> topRows = billRepository.findTopProductsBetween(monthStart, todayEnd);
         List<Map<String, Object>> topProducts = new ArrayList<>();
@@ -162,6 +172,35 @@ public class DashboardService {
         stats.put("totalSuppliers",  supplierRepository.count());
         stats.put("activeSuppliers", supplierRepository.findAllByOrderByCompanyNameAsc()
                 .stream().filter(s -> "ACTIVE".equals(s.getStatus())).count());
+
+        List<Map<String, Object>> recentTransactions = new ArrayList<>();
+        for (Bill bill : billRepository.findTop5ByOrderByCreatedAtDesc()) {
+            Map<String, Object> transaction = new LinkedHashMap<>();
+            transaction.put("id", bill.getId());
+            transaction.put("billNumber", bill.getBillNumber());
+            transaction.put("cashierName", bill.getCashierName());
+            transaction.put("customerName", bill.getCustomerName());
+            transaction.put("totalAmount", safe(bill.getTotalAmount()));
+            transaction.put("paymentMethod", bill.getPaymentMethod());
+            transaction.put("status", bill.getStatus());
+            transaction.put("createdAt", bill.getCreatedAt());
+            recentTransactions.add(transaction);
+        }
+        stats.put("recentTransactions", recentTransactions);
+
+        List<Map<String, Object>> recentActivities = new ArrayList<>();
+        for (StockMovement movement : stockMovementRepository.findTop8ByOrderByOccurredAtDesc()) {
+            Map<String, Object> activity = new LinkedHashMap<>();
+            activity.put("id", movement.getId());
+            activity.put("productId", movement.getProductId());
+            activity.put("type", movement.getMovementType());
+            activity.put("quantityChange", movement.getQuantityChange());
+            activity.put("reason", movement.getReason());
+            activity.put("performedBy", movement.getPerformedBy());
+            activity.put("occurredAt", movement.getOccurredAt());
+            recentActivities.add(activity);
+        }
+        stats.put("recentActivities", recentActivities);
 
         return stats;
     }
