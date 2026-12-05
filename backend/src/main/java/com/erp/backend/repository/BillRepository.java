@@ -11,6 +11,7 @@ import java.util.List;
 public interface BillRepository extends JpaRepository<Bill, Long> {
 
     List<Bill> findAllByOrderByCreatedAtDesc();
+    List<Bill> findTop5ByOrderByCreatedAtDesc();
 
     @Query("SELECT COALESCE(SUM(b.totalAmount), 0) FROM Bill b WHERE b.status = 'COMPLETED' AND b.createdAt >= :start AND b.createdAt < :end")
     Double sumRevenueBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);

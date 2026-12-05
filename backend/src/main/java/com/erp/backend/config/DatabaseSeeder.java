@@ -5,6 +5,8 @@ import com.erp.backend.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.core.annotation.Order;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,6 +15,7 @@ import java.util.List;
 import java.util.Random;
 
 @Component
+@Order(0)
 public class DatabaseSeeder implements CommandLineRunner {
 
     private final ProductRepository productRepository;
@@ -21,19 +24,22 @@ public class DatabaseSeeder implements CommandLineRunner {
     private final CustomerRepository customerRepository;
     private final BillRepository billRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public DatabaseSeeder(ProductRepository productRepository,
                           InventoryRepository inventoryRepository,
                           SupplierRepository supplierRepository,
                           CustomerRepository customerRepository,
                           BillRepository billRepository,
-                          UserRepository userRepository) {
+                          UserRepository userRepository,
+                          PasswordEncoder passwordEncoder) {
         this.productRepository = productRepository;
         this.inventoryRepository = inventoryRepository;
         this.supplierRepository = supplierRepository;
         this.customerRepository = customerRepository;
         this.billRepository = billRepository;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -265,7 +271,7 @@ public class DatabaseSeeder implements CommandLineRunner {
             }
             User user = new User();
             user.setUsername(def[0]);
-            user.setPassword(def[1]);
+            user.setPassword(passwordEncoder.encode(def[1]));
             user.setRole(def[2]);
             user.setFullName(def[3]);
             user.setEmail(def[4]);

@@ -4,12 +4,16 @@ import com.erp.backend.model.Supplier;
 import com.erp.backend.service.SupplierService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/suppliers")
+@PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STOCK_MANAGER')")
 public class SupplierController {
 
     private final SupplierService supplierService;
@@ -27,26 +31,35 @@ public class SupplierController {
     public ResponseEntity<Supplier> getById(@PathVariable Long id) {
         try {
             return ResponseEntity.ok(supplierService.getById(id));
-        } catch (RuntimeException e) {
+        } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
         }
     }
 
     @PostMapping
-    public ResponseEntity<Supplier> create(@RequestBody Supplier supplier) {
-        return new ResponseEntity<>(supplierService.create(supplier), HttpStatus.CREATED);
+    @PreAuthorize("hasAnyRole('ADMIN', 'STOCK_MANAGER')")
+    public ResponseEntity<?> create(@RequestBody Supplier supplier) {
+        try {
+            return new ResponseEntity<>(supplierService.create(supplier), HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Supplier> update(@PathVariable Long id, @RequestBody Supplier supplier) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'STOCK_MANAGER')")
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Supplier supplier) {
         try {
             return ResponseEntity.ok(supplierService.update(id, supplier));
-        } catch (RuntimeException e) {
+        } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         try {
             supplierService.delete(id);

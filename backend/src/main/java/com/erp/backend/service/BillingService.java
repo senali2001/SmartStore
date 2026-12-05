@@ -8,6 +8,7 @@ import com.erp.backend.model.Customer;
 import com.erp.backend.repository.BillRepository;
 import com.erp.backend.repository.ProductRepository;
 import com.erp.backend.repository.CustomerRepository;
+import com.erp.backend.service.InventoryLedgerService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,11 +40,17 @@ public class BillingService {
     private final BillRepository billRepository;
     private final ProductRepository productRepository;
     private final CustomerRepository customerRepository;
+    private final InventoryLedgerService inventoryLedgerService;
 
-    public BillingService(BillRepository billRepository, ProductRepository productRepository, CustomerRepository customerRepository) {
+    public BillingService(
+            BillRepository billRepository,
+            ProductRepository productRepository,
+            CustomerRepository customerRepository,
+            InventoryLedgerService inventoryLedgerService) {
         this.billRepository = billRepository;
         this.productRepository = productRepository;
         this.customerRepository = customerRepository;
+        this.inventoryLedgerService = inventoryLedgerService;
     }
 
     @Transactional
@@ -60,6 +67,8 @@ public class BillingService {
         bill.setReceivedAmount(request.getReceivedAmount() != null ? request.getReceivedAmount() : 0.0);
         bill.setCreatedAt(LocalDateTime.now());
         bill.setStatus("COMPLETED");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+        bill.setBillNumber("INV-" + bill.getCreatedAt().format(formatter));
 
         double subtotal = 0.0;
         double discountAmount = 0.0;
@@ -67,6 +76,10 @@ public class BillingService {
         List<String> lowStockWarnings = new ArrayList<>();
 
         for (BillRequest.BillItemRequest itemReq : request.getItems()) {
+            if (itemReq == null || itemReq.getProductId() == null
+                    || itemReq.getQuantity() == null || itemReq.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Each bill item requires a product and a positive quantity.");
+            }
             double lineGross = (itemReq.getUnitPrice() != null ? itemReq.getUnitPrice() : 0.0)
                     * (itemReq.getQuantity() != null ? itemReq.getQuantity() : 0);
             double discPct = itemReq.getDiscountPercentage() != null ? itemReq.getDiscountPercentage() : 0.0;
@@ -89,14 +102,14 @@ public class BillingService {
         discountAmount = 0.0;
 
         for (BillRequest.BillItemRequest itemReq : request.getItems()) {
-            Product product = productRepository.findById(itemReq.getProductId())
+            Product product = productRepository.findByIdForUpdate(itemReq.getProductId())
                     .orElseThrow(() -> new RuntimeException("Product not found: " + itemReq.getProductName()));
 
             double currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0.0;
             double quantityToDeduct = itemReq.getQuantity() != null ? itemReq.getQuantity() : 0.0;
+            inventoryLedgerService.consumeForSale(product.getId(), quantityToDeduct,
+                    "Point-of-sale bill " + bill.getBillNumber());
             double updatedStock = currentStock - quantityToDeduct;
-            product.setStockQuantity(updatedStock);
-            productRepository.save(product);
 
             double minStock = product.getMinimumStockLevel() != null ? product.getMinimumStockLevel() : 0.0;
             if (updatedStock < minStock) {
@@ -129,9 +142,6 @@ public class BillingService {
         bill.setTotalAmount(netTotal);
         bill.setBalance(received - netTotal);
         bill.setInvestment(investment);
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
-        bill.setBillNumber("INV-" + bill.getCreatedAt().format(formatter));
 
         Bill savedBill = billRepository.save(bill);
 

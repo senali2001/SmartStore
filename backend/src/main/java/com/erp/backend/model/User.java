@@ -1,6 +1,7 @@
 package com.erp.backend.model;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -35,6 +36,7 @@ public class User {
 
     public Long getId() { return id; }
     public String getUsername() { return username; }
+    @JsonIgnore
     public String getPassword() { return password; }
     public String getRole() { return role; }
     public String getEmail() { return email; }

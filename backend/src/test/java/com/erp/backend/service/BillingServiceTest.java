@@ -6,6 +6,7 @@ import com.erp.backend.model.Product;
 import com.erp.backend.repository.BillRepository;
 import com.erp.backend.repository.CustomerRepository;
 import com.erp.backend.repository.ProductRepository;
+import com.erp.backend.service.InventoryLedgerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -34,10 +35,13 @@ public class BillingServiceTest {
     @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
+    private InventoryLedgerService inventoryLedgerService;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        billingService = new BillingService(billRepository, productRepository, customerRepository);
+        billingService = new BillingService(billRepository, productRepository, customerRepository, inventoryLedgerService);
     }
 
     @Test
@@ -60,7 +64,12 @@ public class BillingServiceTest {
         product.setStockQuantity(10.0);
         product.setMinimumStockLevel(2.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product));
+        doAnswer(invocation -> {
+            Double quantity = invocation.getArgument(1);
+            product.setStockQuantity(product.getStockQuantity() - quantity);
+            return null;
+        }).when(inventoryLedgerService).consumeForSale(eq(1L), anyDouble(), any());
         when(billRepository.save(any(Bill.class))).thenAnswer(invocation -> {
             Bill saved = invocation.getArgument(0);
             saved.setId(123L);
@@ -80,7 +89,7 @@ public class BillingServiceTest {
         assertNotNull(result.get("createdAt"));
 
         assertEquals(5.0, product.getStockQuantity());
-        verify(productRepository, times(1)).save(product);
+        verify(inventoryLedgerService, times(1)).consumeForSale(eq(1L), eq(5.0), any());
 
         // Verify low stock warning is empty since stock is 5.0 and min is 2.0
         List<?> warnings = (List<?>) result.get("lowStockWarnings");
@@ -107,7 +116,12 @@ public class BillingServiceTest {
         product.setStockQuantity(10.0);
         product.setMinimumStockLevel(5.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product));
+        doAnswer(invocation -> {
+            Double quantity = invocation.getArgument(1);
+            product.setStockQuantity(product.getStockQuantity() - quantity);
+            return null;
+        }).when(inventoryLedgerService).consumeForSale(eq(1L), anyDouble(), any());
         when(billRepository.save(any(Bill.class))).thenAnswer(invocation -> {
             Bill saved = invocation.getArgument(0);
             saved.setId(124L);

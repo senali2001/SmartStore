@@ -20,5 +20,16 @@ spring:
       ddl-auto: update
     show-sql: true
 
+  session:
+    timeout: 30m
+    jdbc:
+      initialize-schema: always
+
 server:
   port: ${PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
