@@ -1,11 +1,10 @@
 -- Retail ERP database schema and sample data.
 -- Run this script while connected to the "retail-erp" database configured
 -- in backend/src/main/resources/application.yml.
--- Sample login: demo_admin / ChangeMe123!
--- The current application compares passwords as plain text; this account is
--- for local development only. Change/remove it before using real data.
--- Note: DatabaseSeeder clears and re-seeds the customer, supplier, product,
--- inventory, and billing tables on every backend startup.
+-- Sample login: admin / admin123 (local development only).
+-- The backend upgrades legacy plaintext passwords to BCrypt hashes on startup.
+-- DatabaseSeeder only adds sample business data when the business tables are
+-- empty; it does not clear or re-seed existing records.
 
 BEGIN;
 
