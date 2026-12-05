@@ -6,6 +6,7 @@ import {
   CreditCard, Bell, ChevronRight, Layers, BookOpen,
   Globe, Percent, FileText, HelpCircle, LogOut, Zap
 } from 'lucide-react'
+import { logout } from '@/lib/auth'
 
 const navSections = [
   {
@@ -132,6 +133,9 @@ export default function Sidebar({ open, onNavigate }: SidebarProps) {
                   onClick={() => {
                     setActiveItem(label)
                     onNavigate()
+                    if (label === 'Logout') {
+                      void logout().catch(() => window.alert('Unable to sign out. Please try again.'))
+                    }
                   }}
                   style={{
                     width: '100%',

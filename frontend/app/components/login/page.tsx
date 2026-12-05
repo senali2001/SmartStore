@@ -125,6 +125,12 @@ export default function LoginPage() {
 
 const handleLogin = async () => {
   try {
+    const csrfResponse = await fetch(`${API_BASE}/csrf`);
+    if (!csrfResponse.ok) {
+      alert("Could not start a secure login session. Please try again.");
+      return;
+    }
+
     const res = await fetch(`${API_BASE}/login`, {
       method: "POST",
       headers: {
@@ -147,7 +153,7 @@ const handleLogin = async () => {
       window.location.href = "/managerdashboard";
     } else if (role === "cashier") {
       window.location.href = "/cashierdashboard";
-    } else if (role === "stockmanager" || role === "stockmng") {
+    } else if (role === "stock_manager" || role === "stockmanager" || role === "stockmng") {
       window.location.href = "/admindashboard/stock";
     } else {
       alert("Logged in, but this role has no dashboard: " + role);

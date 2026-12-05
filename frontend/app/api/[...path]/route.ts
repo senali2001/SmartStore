@@ -21,6 +21,16 @@ async function proxyRequest(request: Request, context: RouteContext) {
   headers.delete("origin");
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  if (hasBody && !headers.has("X-XSRF-TOKEN")) {
+    const csrfCookie = headers.get("cookie")
+      ?.split(";")
+      .map((cookie) => cookie.trim())
+      .find((cookie) => cookie.startsWith("XSRF-TOKEN="));
+    if (csrfCookie) {
+      headers.set("X-XSRF-TOKEN", decodeURIComponent(csrfCookie.slice("XSRF-TOKEN=".length)));
+    }
+  }
+
   const upstream = await fetch(target, {
     method: request.method,
     headers,

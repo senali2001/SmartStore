@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LayoutDashboard, History, UserCircle2, Settings, LogOut, Store, PlusCircle } from 'lucide-react'
+import { logout } from '@/lib/auth'
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', href: '/cashierdashboard' },
@@ -41,7 +42,13 @@ export default function Sidebar({ open, onNavigate }: SidebarProps) {
             <Link
               key={label}
               href={href}
-              onClick={onNavigate}
+              onClick={event => {
+                onNavigate()
+                if (label === 'Logout') {
+                  event.preventDefault()
+                  void logout().catch(() => window.alert('Unable to sign out. Please try again.'))
+                }
+              }}
               className={`mb-2 flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition ${
                 isActive
                   ? 'bg-emerald-500/15 text-emerald-300'

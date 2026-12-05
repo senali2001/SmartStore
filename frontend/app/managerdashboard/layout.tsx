@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Header from './Header'
 import Slidebar from './Slidebar'
+import RoleGuard from '../components/auth/RoleGuard'
 
 export default function ManagerLayout({
   children,
@@ -12,6 +13,7 @@ export default function ManagerLayout({
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
+    <RoleGuard allowedRoles={['manager']}>
     <div className="min-h-screen md:flex">
       {mobileOpen && (
         <button
@@ -29,5 +31,6 @@ export default function ManagerLayout({
         </main>
       </div>
     </div>
+    </RoleGuard>
   )
 }

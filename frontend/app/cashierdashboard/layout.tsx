@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Header from './Header'
 import Slidebar from './Slidebar'
+import RoleGuard from '../components/auth/RoleGuard'
 
 export default function CashierLayout({
   children,
@@ -10,7 +11,7 @@ export default function CashierLayout({
   children: React.ReactNode
 }) {
   return (
-    <CashierShell>{children}</CashierShell>
+    <RoleGuard allowedRoles={['cashier']}><CashierShell>{children}</CashierShell></RoleGuard>
   )
 }
 

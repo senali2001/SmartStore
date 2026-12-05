@@ -92,6 +92,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/admindashboard/reports/inventory/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/admindashboard/reports/inventory">> = Specific
+  const handler = {} as typeof import("../../app/admindashboard/reports/inventory/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/admindashboard/reports/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/admindashboard/reports">> = Specific
@@ -209,6 +218,42 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/stockmanagerdashboard/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/stockmanagerdashboard">> = Specific
+  const handler = {} as typeof import("../../app/stockmanagerdashboard/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/stockmanagerdashboard/reports/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/stockmanagerdashboard/reports">> = Specific
+  const handler = {} as typeof import("../../app/stockmanagerdashboard/reports/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/stockmanagerdashboard/stock/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/stockmanagerdashboard/stock">> = Specific
+  const handler = {} as typeof import("../../app/stockmanagerdashboard/stock/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/stockmanagerdashboard/suppliers/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/stockmanagerdashboard/suppliers">> = Specific
+  const handler = {} as typeof import("../../app/stockmanagerdashboard/suppliers/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/[...path]/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/[...path]">> = Specific
@@ -253,6 +298,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends LayoutConfig<"/managerdashboard">> = Specific
   const handler = {} as typeof import("../../app/managerdashboard/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/stockmanagerdashboard/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/stockmanagerdashboard">> = Specific
+  const handler = {} as typeof import("../../app/stockmanagerdashboard/layout.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check
