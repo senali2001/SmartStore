@@ -5,11 +5,21 @@ import { useState } from "react";
 import { API_BASE } from "@/lib/api";
 import "./login.css";
 
+
+
+// 1. Render the login UI (username, password, and Sign In button).
+// 2. When the user clicks Sign In, the handleLogin() function is triggered.
+// 3. Request a CSRF token/session from the backend before login.
+// 4. Send a POST request to the login endpoint with the username and password.
+// 5. The backend validates the credentials against the stored user data in the database.
+// 6. If authentication is successful, the backend returns the user's role.
+// 7. Based on the returned role, redirect the user to the appropriate dashboard.
+
 export default function LoginPage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
+//paralox start
   useEffect(() => {
     const canvasElement = canvasRef.current;
     if (!canvasElement) return;
@@ -38,7 +48,7 @@ export default function LoginPage() {
         }
       }
     }
-
+//resize the canvas and initialize the grid
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
       width = window.innerWidth;
@@ -121,16 +131,19 @@ export default function LoginPage() {
       window.removeEventListener("mousemove", handleMouseMove);
     };
   }, []);
+//paralox end
 
-
+//this function handle the loginn process and 
+//redirect thir appropriate user role dasgboard
 const handleLogin = async () => {
   try {
     const csrfResponse = await fetch(`${API_BASE}/csrf`);
+    //if the csrf response is not ok, alert the user and return 
     if (!csrfResponse.ok) {
       alert("Could not start a secure login session. Please try again.");
       return;
     }
-
+//fetch the login endpoint with the username and password
     const res = await fetch(`${API_BASE}/login`, {
       method: "POST",
       headers: {
@@ -146,7 +159,7 @@ const handleLogin = async () => {
     }
 
     const role = (await res.text()).trim().toLowerCase();
-
+//if condition to check role and redirect to their appropriate dashboard
     if (role === "admin") {
       window.location.href = "/admindashboard";
     } else if (role === "manager") {
@@ -158,14 +171,14 @@ const handleLogin = async () => {
     } else {
       alert("Logged in, but this role has no dashboard: " + role);
     }
-
+//if there is an error in the login process, catch it and alert the user
   } catch (err) {
     console.error(err);
     alert("Could not connect to the server. Check the deployment and try again.");
   }
 };
 
-
+//ui login box with input fields for username & psw, button
   return (
     <div className="login-container">
       <canvas ref={canvasRef}></canvas>

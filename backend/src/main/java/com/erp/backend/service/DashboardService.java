@@ -1,6 +1,5 @@
 package com.erp.backend.service;
 
-import com.erp.backend.model.Customer;
 import com.erp.backend.model.Product;
 import com.erp.backend.model.Bill;
 import com.erp.backend.model.StockMovement;

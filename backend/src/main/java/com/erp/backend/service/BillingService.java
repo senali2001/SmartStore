@@ -4,12 +4,9 @@ import com.erp.backend.dto.BillRequest;
 import com.erp.backend.model.Bill;
 import com.erp.backend.model.BillItem;
 import com.erp.backend.model.Product;
-import com.erp.backend.model.Customer;
 import com.erp.backend.repository.BillRepository;
 import com.erp.backend.repository.ProductRepository;
 import com.erp.backend.repository.CustomerRepository;
-import com.erp.backend.service.InventoryLedgerService;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
