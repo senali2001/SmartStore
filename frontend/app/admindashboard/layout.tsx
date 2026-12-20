@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <RoleGuard allowedRoles={['admin']}>
-    <div className="admin-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>
+    <div className="admin-shell" style={{ display: 'flex', minHeight: '100dvh', background: 'var(--bg-primary)' }}>
       {mobileOpen && (
         <button
           type="button"

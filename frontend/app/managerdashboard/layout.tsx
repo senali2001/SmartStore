@@ -14,7 +14,7 @@ export default function ManagerLayout({
 
   return (
     <RoleGuard allowedRoles={['manager']}>
-    <div className="min-h-screen md:flex">
+    <div className="manager-shell min-h-screen md:flex">
       {mobileOpen && (
         <button
           type="button"

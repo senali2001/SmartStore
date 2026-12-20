@@ -25,6 +25,58 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   min-width: 320px;
   overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100dvh;
+}
+
+/* Manager dashboard: shared SmartStore emerald and stone palette. */
+.manager-shell {
+  --bg-primary: #f4f2ea;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f5f5f4;
+  --border: #e7e5e4;
+  --border-light: #d6d3d1;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #a8a29e;
+  --accent: #059669;
+  --accent-glow: rgba(5, 150, 105, 0.12);
+  --accent-green: #059669;
+  --accent-red: #dc2626;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.manager-shell .manager-sidebar {
+  --bg-secondary: #0c0a09;
+  --bg-card: #1c1917;
+  --bg-hover: #292524;
+  --border: #292524;
+  --text-primary: #fafaf9;
+  --text-secondary: #a8a29e;
+  --text-muted: #78716c;
+  --accent: #10b981;
+  --accent-glow: rgba(16, 185, 129, 0.15);
+  background: #0c0a09 !important;
+  border-color: #292524 !important;
+}
+
+.manager-shell .manager-main {
+  background: var(--bg-primary);
+}
+
+.manager-shell .manager-main > div {
+  padding: 0 !important;
+}
+
+.manager-shell .manager-main table {
+  min-width: 560px;
+}
+
+.manager-shell .manager-main > div > div {
+  min-width: 0;
 }
 
 @media (max-width: 767px) {

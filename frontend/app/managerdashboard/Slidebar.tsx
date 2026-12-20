@@ -103,8 +103,8 @@ export default function Sidebar({ open, onNavigate }: SidebarProps) {
             <Store size={18} color="#fff" />
           </div>
           <div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>RetailOS</div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase' }}>ERP Admin</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>SmartStore</div>
+            <div style={{ fontSize: 10, color: 'var(--accent)', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Manager Panel</div>
           </div>
         </div>
       </div>
@@ -196,13 +196,13 @@ export default function Sidebar({ open, onNavigate }: SidebarProps) {
         <div style={{
           width: 32, height: 32,
           borderRadius: 10,
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+          background: 'linear-gradient(135deg, #10b981, #047857)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 13, fontWeight: 700, color: '#fff', flexShrink: 0,
-        }}>A</div>
+        }}>M</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Admin User</div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Super Admin</div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Manager User</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Manager</div>
         </div>
         <Settings size={14} color="var(--text-muted)" style={{ flexShrink: 0, cursor: 'pointer' }} />
       </div>

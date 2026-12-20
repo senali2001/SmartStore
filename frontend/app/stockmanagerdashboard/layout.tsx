@@ -12,7 +12,7 @@ export default function StockManagerLayout({ children }: { children: React.React
 
   return (
     <RoleGuard allowedRoles={['stock_manager']}>
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>
+    <div style={{ display: 'flex', minHeight: '100dvh', background: 'var(--bg-primary)' }}>
       <aside className="admin-sidebar" style={{ width: 250, position: 'relative', flexShrink: 0 }}>
         <div className="sidebar-logo-section">
           <div className="sidebar-logo-icon"><Store size={18} color="#fff" /></div>
