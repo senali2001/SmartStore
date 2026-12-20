@@ -50,17 +50,17 @@ body {
 }
 
 .manager-shell .manager-sidebar {
-  --bg-secondary: #0c0a09;
-  --bg-card: #1c1917;
-  --bg-hover: #292524;
-  --border: #292524;
-  --text-primary: #fafaf9;
-  --text-secondary: #a8a29e;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-hover: #f5f5f4;
+  --border: #e7e5e4;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
   --text-muted: #78716c;
-  --accent: #10b981;
-  --accent-glow: rgba(16, 185, 129, 0.15);
-  background: #0c0a09 !important;
-  border-color: #292524 !important;
+  --accent: #059669;
+  --accent-glow: rgba(5, 150, 105, 0.12);
+  background: #ffffff !important;
+  border-color: #e7e5e4 !important;
 }
 
 .manager-shell .manager-main {

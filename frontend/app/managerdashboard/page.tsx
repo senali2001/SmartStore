@@ -19,8 +19,8 @@ const revenueData = [
 ]
 
 const categoryData = [
-  { name: 'Electronics', value: 38, color: '#3b82f6' },
-  { name: 'Apparel', value: 24, color: '#8b5cf6' },
+  { name: 'Electronics', value: 38, color: '#059669' },
+  { name: 'Apparel', value: 24, color: '#0d9488' },
   { name: 'Groceries', value: 19, color: '#10b981' },
   { name: 'Home & Living', value: 12, color: '#f59e0b' },
   { name: 'Others', value: 7, color: '#6b7280' },
@@ -76,9 +76,9 @@ export default function DashboardPage() {
     <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 24 }}>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
-        <StatCard label="Total Revenue" value="$84,520" change="18.4%" positive accentColor="#3b82f6" icon={<DollarSign size={16} />} />
+        <StatCard label="Total Revenue" value="$84,520" change="18.4%" positive accentColor="#059669" icon={<DollarSign size={16} />} />
         <StatCard label="Total Orders" value="2,841" change="12.1%" positive accentColor="#10b981" icon={<ShoppingCart size={16} />} />
-        <StatCard label="Active Customers" value="14,302" change="7.6%" positive accentColor="#8b5cf6" icon={<Users size={16} />} />
+        <StatCard label="Active Customers" value="14,302" change="7.6%" positive accentColor="#0d9488" icon={<Users size={16} />} />
         <StatCard label="Stock Alerts" value="17" change="3 items" positive={false} accentColor="#f59e0b" icon={<Package size={16} />} />
       </div>
 
@@ -96,11 +96,11 @@ export default function DashboardPage() {
               <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Oct 2025 – Mar 2026</div>
             </div>
             <div style={{ display: 'flex', gap: 16, fontSize: 11.5 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
-                <span style={{ width: 8, height: 8, borderRadius: 2, background: '#3b82f6', display: 'inline-block' }} /> Revenue
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
+                <span style={{ width: 8, height: 8, borderRadius: 2, background: '#059669', display: 'inline-block' }} /> Revenue
               </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
-                <span style={{ width: 8, height: 8, borderRadius: 2, background: '#8b5cf6', display: 'inline-block' }} /> Orders
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
+                <span style={{ width: 8, height: 8, borderRadius: 2, background: '#0d9488', display: 'inline-block' }} /> Orders
               </span>
             </div>
           </div>
@@ -108,20 +108,20 @@ export default function DashboardPage() {
             <AreaChart data={revenueData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
               <defs>
                 <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#059669" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="#059669" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="ordGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#0d9488" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="#0d9488" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
-              <Area type="monotone" dataKey="revenue" stroke="#3b82f6" strokeWidth={2} fill="url(#revGrad)" dot={false} />
-              <Area type="monotone" dataKey="orders" stroke="#8b5cf6" strokeWidth={2} fill="url(#ordGrad)" dot={false} />
+              <Area type="monotone" dataKey="revenue" stroke="#059669" strokeWidth={2} fill="url(#revGrad)" dot={false} />
+              <Area type="monotone" dataKey="orders" stroke="#0d9488" strokeWidth={2} fill="url(#ordGrad)" dot={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

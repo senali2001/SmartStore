@@ -92,7 +92,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <div style={{
           width: 34, height: 34,
           borderRadius: 10,
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+          background: 'linear-gradient(135deg, #059669, #047857)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 13, fontWeight: 700, color: '#fff',
           cursor: 'pointer',
