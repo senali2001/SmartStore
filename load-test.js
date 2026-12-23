@@ -6,6 +6,8 @@ const USERNAME = __ENV.TEST_USERNAME;
 const PASSWORD = __ENV.TEST_PASSWORD;
 
 export const options = {
+  // Keep each VU's login cookies for later iterations, like a signed-in user.
+  noCookiesReset: true,
   stages: [
     { duration: '1m', target: 5 },
     { duration: '2m', target: 5 },
