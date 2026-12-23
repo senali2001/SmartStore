@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -8,19 +8,20 @@ import {
   Settings, LogOut, Store, ChevronLeft, ChevronRight
 } from 'lucide-react'
 import { logout } from '@/lib/auth'
+import { API_BASE } from '@/lib/api'
 
 const NAV_ITEMS = [
   { icon: LayoutDashboard, label: 'Dashboard',       href: '/admindashboard',            badge: null },
-  { icon: Users,           label: 'Staff Members',   href: '/admindashboard/staff',      badge: '4'  },
-  { icon: Package,         label: 'Stock Management',href: '/admindashboard/stock',      badge: '3'  },
-  { icon: Truck,           label: 'Suppliers',       href: '/admindashboard/suppliers',  badge: null },
-  { icon: Tag,             label: 'Promotions',      href: '/admindashboard/promotions', badge: '2'  },
-  { icon: ShoppingCart,    label: 'Orders',          href: '/admindashboard/orders',     badge: '8'  },
-  { icon: FileText,        label: 'Invoices',        href: '/admindashboard/invoices',   badge: null },
-  { icon: UserCircle,      label: 'Customers',       href: '/admindashboard/customers',  badge: null },
-  { icon: BarChart3,       label: 'Reports',         href: '/admindashboard/reports',    badge: null },
-  { icon: Package,         label: 'Inventory Reports',href: '/admindashboard/reports/inventory', badge: null },
-  { icon: Settings,        label: 'Settings',        href: '/admindashboard/settings',   badge: null },
+  { icon: Users,           label: 'Staff Members',   href: '/admindashboard/staff' },
+  { icon: Package,         label: 'Stock Management',href: '/admindashboard/stock' },
+  { icon: Truck,           label: 'Suppliers',       href: '/admindashboard/suppliers' },
+  { icon: Tag,             label: 'Promotions',      href: '/admindashboard/promotions' },
+  { icon: ShoppingCart,    label: 'Orders',          href: '/admindashboard/orders' },
+  { icon: FileText,        label: 'Invoices',        href: '/admindashboard/invoices' },
+  { icon: UserCircle,      label: 'Customers',       href: '/admindashboard/customers' },
+  { icon: BarChart3,       label: 'Reports',         href: '/admindashboard/reports' },
+  { icon: Package,         label: 'Inventory Reports',href: '/admindashboard/reports/inventory' },
+  { icon: Settings,        label: 'Settings',        href: '/admindashboard/settings' },
 ]
 
 interface Props {
@@ -33,6 +34,32 @@ interface Props {
 export default function Sidebar({ collapsed, onToggle, mobileOpen, onNavigate }: Props) {
   const pathname = usePathname()
   const [logoutOpen, setLogoutOpen] = useState(false)
+  const [staffCount, setStaffCount] = useState<number | null>(null)
+  const [lowStockCount, setLowStockCount] = useState<number | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetch(`${API_BASE}/users`, { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) return
+        const users: Array<{ role?: string; status?: string }> = await response.json()
+        setStaffCount(users.filter(user =>
+          user.status?.toUpperCase() === 'ACTIVE' && user.role?.toUpperCase() !== 'ADMIN'
+        ).length)
+      })
+      .catch(() => undefined)
+
+    fetch(`${API_BASE}/inventory/reports/summary`, { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) return
+        const summary: { lowStockProductCount?: number } = await response.json()
+        if (typeof summary.lowStockProductCount === 'number') setLowStockCount(summary.lowStockProductCount)
+      })
+      .catch(() => undefined)
+
+    return () => controller.abort()
+  }, [])
 
   const w = collapsed ? 72 : 260
 
@@ -92,7 +119,8 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onNavigate }:
             <div className="sidebar-section-label">NAVIGATION</div>
           )}
 
-          {NAV_ITEMS.map(({ icon: Icon, label, href, badge }) => {
+          {NAV_ITEMS.map(({ icon: Icon, label, href }) => {
+            const badge = label === 'Staff Members' ? staffCount : label === 'Stock Management' ? lowStockCount : null
             const isActive = pathname === href || (href !== '/admindashboard' && pathname.startsWith(href))
             return (
               <Link
@@ -107,7 +135,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onNavigate }:
                 {!collapsed && (
                   <>
                     <span style={{ flex: 1, fontSize: 13.5, fontWeight: isActive ? 600 : 500 }}>{label}</span>
-                    {badge && (
+                    {badge !== null && (
                       <span className="sidebar-item-badge"
                         style={{ background: isActive ? 'var(--accent)' : 'var(--bg-hover)', color: isActive ? '#fff' : 'var(--text-muted)' }}
                       >{badge}</span>
