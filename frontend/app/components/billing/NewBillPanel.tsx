@@ -13,6 +13,7 @@ type Product = {
   discountPercentage?: number;
   stockQuantity?: number;
   minimumStockLevel?: number;
+  expiryDate?: string | null;
 };
 
 type BillItem = {
@@ -136,6 +137,11 @@ export default function NewBillPanel() {
   }, [items, receivedAmount]);
 
   const addItem = (product: Product) => {
+    if (isExpired(product)) {
+      setMessage(`${product.productName} is expired and cannot be added to the bill.`);
+      return;
+    }
+
     setItems((prev) => {
       const existing = prev.find((item) => item.productId === product.id);
 
@@ -171,6 +177,13 @@ export default function NewBillPanel() {
 
     setKeyword("");
     setMessage("");
+  };
+
+  const isExpired = (product: Product) => {
+    if (!product.expiryDate) return false;
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    return product.expiryDate.slice(0, 10) < todayKey;
   };
 
   const updateQuantity = (productId: number, qty: number) => {
@@ -358,16 +371,23 @@ export default function NewBillPanel() {
                 {products.map((product) => (
                   <div key={product.id} className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-3">
                     <div>
-                      <p className="font-semibold text-stone-900">{product.productName}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-stone-900">{product.productName}</p>
+                        {isExpired(product) && (
+                          <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700" role="status">
+                            EXPIRED{product.expiryDate ? ` · ${product.expiryDate.slice(0, 10)}` : ''}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-sm text-stone-500">Unit price: LKR {product.sellingPrice.toFixed(2)}</p>
                       <p className="text-xs text-stone-400">Stock: {product.stockQuantity ?? 0}</p>
                     </div>
                     <button
                       onClick={() => addItem(product)}
-                      disabled={(product.stockQuantity || 0) <= 0}
+                      disabled={(product.stockQuantity || 0) <= 0 || isExpired(product)}
                       className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:bg-stone-300"
                     >
-                      <PlusCircle size={16} /> Add
+                      {isExpired(product) ? 'Expired' : <><PlusCircle size={16} /> Add</>}
                     </button>
                   </div>
                 ))}
