@@ -21,13 +21,17 @@ export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const [loginNotice, setLoginNotice] = useState("");
 
   const prepareLoginSession = useCallback(() => {
     if (!csrfRequestRef.current) {
       csrfRequestRef.current = fetch(`${API_BASE}/csrf`)
         .then((response) => response.ok)
-        .catch(() => false);
+        .catch(() => false)
+        .then((ok) => {
+          // Do not cache failures: Render may still be waking up on the first request.
+          if (!ok) csrfRequestRef.current = null;
+          return ok;
+        });
     }
     return csrfRequestRef.current;
   }, []);
@@ -35,11 +39,6 @@ export default function LoginPage() {
   useEffect(() => {
     // Start the session/CSRF request while the user enters their credentials.
     void prepareLoginSession();
-    const notice = sessionStorage.getItem("smartstore-login-notice");
-    if (notice) {
-      setLoginNotice(notice);
-      sessionStorage.removeItem("smartstore-login-notice");
-    }
   }, [prepareLoginSession]);
 //paralox start
   useEffect(() => {
@@ -165,7 +164,8 @@ const handleLogin = async () => {
   if (isSigningIn) return;
   setIsSigningIn(true);
   try {
-    const csrfResponseOk = await prepareLoginSession();
+    let csrfResponseOk = await prepareLoginSession();
+    if (!csrfResponseOk) csrfResponseOk = await prepareLoginSession();
     //if the csrf response is not ok, alert the user and return 
     if (!csrfResponseOk) {
       alert("Could not start a secure login session. Please try again.");
@@ -215,11 +215,6 @@ const handleLogin = async () => {
 
       <div className="login-box">
         <h2>LOGIN</h2>
-        {loginNotice && (
-          <p role="alert" style={{ margin: "0 0 16px", color: "#b45309", fontSize: 14, lineHeight: 1.5 }}>
-            {loginNotice}
-          </p>
-        )}
         <div className="input-group">
           <input type="text" 
             placeholder="Username"

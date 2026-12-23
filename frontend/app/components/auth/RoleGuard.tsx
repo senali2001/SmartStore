@@ -16,20 +16,18 @@ interface Props {
 
 export default function RoleGuard({ allowedRoles, children }: Props) {
   const [authorized, setAuthorized] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
     fetch('/api/session', { cache: 'no-store' })
       .then(async response => {
         if (response.status === 401) {
-          sessionStorage.setItem('smartstore-login-notice', 'Your session expired. Please sign in again.')
           window.location.replace('/')
           return
         }
         if (!response.ok) {
-          sessionStorage.setItem('smartstore-login-notice', 'We could not verify your session. Please sign in again.')
-          window.location.replace('/')
-          return
+          throw new Error('Could not verify the signed-in user')
         }
         const session: { role: string } = await response.json()
         const role = session.role.toLowerCase().replace(/^stockmanager$/, 'stock_manager')
@@ -39,14 +37,13 @@ export default function RoleGuard({ allowedRoles, children }: Props) {
         }
         if (active) setAuthorized(true)
       })
-      .catch(() => {
-        if (!active) return
-        sessionStorage.setItem('smartstore-login-notice', 'We could not verify your session. Please sign in again.')
-        window.location.replace('/')
+      .catch(loadError => {
+        if (active) setError(loadError instanceof Error ? loadError.message : 'Session verification failed')
       })
     return () => { active = false }
   }, [allowedRoles])
 
+  if (error) return <div role="alert" style={{ padding: 24 }}>{error}</div>
   if (!authorized) return <div role="status" style={{ padding: 24 }}>Verifying access...</div>
   return children
 }
