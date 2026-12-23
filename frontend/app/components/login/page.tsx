@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useState } from "react";
 import { API_BASE } from "@/lib/api";
 import "./login.css";
@@ -17,8 +17,24 @@ import "./login.css";
 
 export default function LoginPage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const csrfRequestRef = useRef<Promise<boolean> | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  const prepareLoginSession = useCallback(() => {
+    if (!csrfRequestRef.current) {
+      csrfRequestRef.current = fetch(`${API_BASE}/csrf`)
+        .then((response) => response.ok)
+        .catch(() => false);
+    }
+    return csrfRequestRef.current;
+  }, []);
+
+  useEffect(() => {
+    // Start the session/CSRF request while the user enters their credentials.
+    void prepareLoginSession();
+  }, [prepareLoginSession]);
 //paralox start
   useEffect(() => {
     const canvasElement = canvasRef.current;
@@ -39,6 +55,8 @@ export default function LoginPage() {
       fading: boolean;
       lastTouched: number;
     }[] = [];
+    let animationFrame = 0;
+    let isActive = true;
 
     function initGrid() {
       grid = [];
@@ -118,7 +136,7 @@ export default function LoginPage() {
         }
       });
 
-      requestAnimationFrame(drawGrid);
+      if (isActive) animationFrame = requestAnimationFrame(drawGrid);
     }
 
     resizeCanvas();
@@ -127,6 +145,8 @@ export default function LoginPage() {
     window.addEventListener("mousemove", handleMouseMove);
 
     return () => {
+      isActive = false;
+      cancelAnimationFrame(animationFrame);
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("mousemove", handleMouseMove);
     };
@@ -136,10 +156,12 @@ export default function LoginPage() {
 //this function handle the loginn process and 
 //redirect thir appropriate user role dasgboard
 const handleLogin = async () => {
+  if (isSigningIn) return;
+  setIsSigningIn(true);
   try {
-    const csrfResponse = await fetch(`${API_BASE}/csrf`);
+    const csrfResponseOk = await prepareLoginSession();
     //if the csrf response is not ok, alert the user and return 
-    if (!csrfResponse.ok) {
+    if (!csrfResponseOk) {
       alert("Could not start a secure login session. Please try again.");
       return;
     }
@@ -175,6 +197,8 @@ const handleLogin = async () => {
   } catch (err) {
     console.error(err);
     alert("Could not connect to the server. Check the deployment and try again.");
+  } finally {
+    setIsSigningIn(false);
   }
 };
 
@@ -197,7 +221,9 @@ const handleLogin = async () => {
             onChange={(e) => setPassword(e.target.value)} 
           />
         </div>
-        <button onClick={handleLogin}>Sign In</button>
+        <button onClick={handleLogin} disabled={isSigningIn}>
+          {isSigningIn ? "Signing in…" : "Sign In"}
+        </button>
       </div>
     </div>
   );
