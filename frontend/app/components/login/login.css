@@ -73,6 +73,26 @@ canvas {
   text-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
 }
 
+.login-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  border-radius: 10px;
+  background: rgba(120, 53, 15, 0.28);
+  color: #fef3c7;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.login-notice strong {
+  color: #fcd34d;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
 .input-group {
   display: flex;
   flex-direction: column;
