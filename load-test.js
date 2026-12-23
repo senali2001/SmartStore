@@ -30,11 +30,21 @@ export default function () {
     const csrf = http.get(`${BASE_URL}/api/csrf`, { tags: { name: 'csrf' } });
     if (!check(csrf, { 'CSRF session started': (response) => response.status === 200 })) return;
 
+    const csrfCookie = http.cookieJar().cookiesForURL(BASE_URL)['XSRF-TOKEN']?.[0];
+    if (!csrfCookie) {
+      console.error('CSRF endpoint returned no XSRF-TOKEN cookie.');
+      sleep(10);
+      return;
+    }
+
     const login = http.post(
       `${BASE_URL}/api/login`,
       JSON.stringify({ username: USERNAME, password: PASSWORD }),
       {
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': decodeURIComponent(csrfCookie),
+        },
         tags: { name: 'login' },
       },
     );
