@@ -21,6 +21,7 @@ export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [loginNotice, setLoginNotice] = useState("");
 
   const prepareLoginSession = useCallback(() => {
     if (!csrfRequestRef.current) {
@@ -34,6 +35,11 @@ export default function LoginPage() {
   useEffect(() => {
     // Start the session/CSRF request while the user enters their credentials.
     void prepareLoginSession();
+    const notice = sessionStorage.getItem("smartstore-login-notice");
+    if (notice) {
+      setLoginNotice(notice);
+      sessionStorage.removeItem("smartstore-login-notice");
+    }
   }, [prepareLoginSession]);
 //paralox start
   useEffect(() => {
@@ -209,6 +215,11 @@ const handleLogin = async () => {
 
       <div className="login-box">
         <h2>LOGIN</h2>
+        {loginNotice && (
+          <p role="alert" style={{ margin: "0 0 16px", color: "#b45309", fontSize: 14, lineHeight: 1.5 }}>
+            {loginNotice}
+          </p>
+        )}
         <div className="input-group">
           <input type="text" 
             placeholder="Username"
