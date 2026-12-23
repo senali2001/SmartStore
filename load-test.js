@@ -9,11 +9,15 @@ export const options = {
   // Keep each VU's login cookies for later iterations, like a signed-in user.
   noCookiesReset: true,
   stages: [
-    { duration: '1m', target: 5 },
-    { duration: '2m', target: 5 },
-    { duration: '1m', target: 10 },
-    { duration: '2m', target: 10 },
-    { duration: '1m', target: 0 },
+    { duration: '30s', target: 5 },
+    { duration: '90s', target: 5 },
+    { duration: '30s', target: 10 },
+    { duration: '90s', target: 10 },
+    { duration: '30s', target: 15 },
+    { duration: '90s', target: 15 },
+    { duration: '30s', target: 20 },
+    { duration: '90s', target: 20 },
+    { duration: '30s', target: 0 },
   ],
   thresholds: {
     http_req_failed: ['rate<0.01'],
